@@ -31,5 +31,7 @@ Rules:
 ## Entry points / publishing
 
 - `index.js`, `index.d.ts` and `package.json` point at the **currently published** version only.
-- `node scripts/push.js <version> <be|je>` rewrites those three files and rewrites `package.json` name/version/files. The npm script `pnpm push` also runs `pnpm publish` — do not run it unless explicitly asked.
+- `node scripts/push.js <version> <be|je>` rewrites those three files and rewrites `package.json` name/version/files. The npm script `pnpm push` also runs `pnpm publish` — do not run it unless explicitly asked. `pnpm push <v> <platform>` mangles `"$@"` arg forwarding, so run the two steps manually instead.
+- **npm versions must be valid semver.** Data files use a `1.` prefix (`be_1.26.70.24.json`), but a four-part version like `1.26.70.24` is rejected by `pnpm publish` (`EBADSEMVER`). Publish it as `26.70.24` instead: run `push.js` with the data version, then overwrite `package.json` `version` with the prefix-free form before publishing.
+- Publish multiple versions in **ascending order** (e.g. `26.70.20` → `26.70.24`) so `latest` never moves backwards. `push.js` leaves the tree dirty, so `pnpm publish --tag latest --no-git-checks` is needed; verify only the three entry-point files changed. Registry metadata can take a couple of minutes to propagate — re-check with `npm view <pkg> version --prefer-online` before declaring failure.
 - Historical commit pattern: `data: add ...` for data files + `index.json`, then `chore: publish ...` for the entry points. Plain syncs only need the data commit. Push with `git push origin main`.

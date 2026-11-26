@@ -1,2 +1,2 @@
-import e = require("./data/je_1.26.4-rc.1.json");
+import e = require("./data/be_1.26.70.24.json");
 export = e;
